@@ -3,42 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bem-vindo de volta!</title>
+    <title>Entrar | ResetBody</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+    <link rel="manifest" href="../manifest.json" />
     <link rel="stylesheet" href="../css/style_login.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com">
   </head>
   <body>
     <div class="blob"></div>
 
-    <div class="content">
+    <div class="top-back">
+      <a href="index.html">&larr; Voltar para o início</a>
+    </div>
+
+    <main class="content">
       <div class="icon-circle">
         <img src="../assets/running.svg" alt="Pessoa correndo" />
       </div>
 
       <h1>Bem-vindo de volta!</h1>
-      <p class="subtitle">Entre para continuar seus alongamentos</p>
+      <p class="subtitle">Entre para acompanhar seus favoritos e conquistas</p>
 
-      <form>
+      <form id="loginForm" novalidate>
+        <p class="form-feedback" id="authFeedback" role="alert" hidden></p>
+
         <div class="field">
           <label for="email">E-mail</label>
-          <input type="email" id="email" placeholder="seuemail@gmail.com" />
+          <input type="email" id="email" placeholder="seuemail@gmail.com" autocomplete="email" required />
         </div>
 
         <div class="field">
           <label for="senha">Senha</label>
-          <input type="password" id="senha" placeholder="•••••••" />
+          <input type="password" id="senha" placeholder="•••••••" autocomplete="current-password" required />
           <div class="forgot-row">
-            <a href="#">esqueci minha senha</a>
+            <button type="button" class="link-btn" id="openResetModal">esqueci minha senha</button>
           </div>
         </div>
 
-        <button type="submit" class="entrar">Entrar</button>
+        <button type="submit" class="entrar" id="loginSubmitBtn">Entrar</button>
 
         <p class="signup">
           Não tem uma conta?
           <a href="createAcc.html"><strong>Criar agora</strong></a>
         </p>
       </form>
-    </div>
+    </main>
+
+    <dialog class="auth-modal" id="resetPasswordModal">
+      <div class="auth-modal-header">
+        <h2>Redefinir senha</h2>
+        <button type="button" class="auth-modal-close" id="closeResetModal" aria-label="Fechar">&times;</button>
+      </div>
+      <p class="auth-modal-desc">Informe o e-mail da sua conta e defina uma nova senha de acesso.</p>
+      <form id="resetPasswordForm">
+        <p class="form-feedback" id="resetFeedback" role="alert" hidden></p>
+        <div class="field">
+          <label for="resetEmail">E-mail cadastrado</label>
+          <input type="email" id="resetEmail" placeholder="seuemail@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="resetNovaSenha">Nova senha</label>
+          <input type="password" id="resetNovaSenha" minlength="4" placeholder="Mínimo 4 caracteres" required />
+        </div>
+        <div class="field">
+          <label for="resetConfirmarSenha">Confirmar nova senha</label>
+          <input type="password" id="resetConfirmarSenha" minlength="4" placeholder="Repita a nova senha" required />
+        </div>
+        <div class="auth-modal-actions">
+          <button type="button" class="link-btn" id="cancelResetBtn">Cancelar</button>
+          <button type="submit" class="entrar modal-submit">Salvar nova senha</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/auth.js"></script>
   </body>
 </html>

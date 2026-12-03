@@ -4,8 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Conquistas | ResetBody</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+    <link rel="manifest" href="../manifest.json" />
     <link rel="stylesheet" href="../css/style_conquistas.css" />
-      <link rel="stylesheet" href="../css/style_nav.css" />
+    <link rel="stylesheet" href="../css/style_nav.css" />
   </head>
   <body>
     <div class="blob"></div>
@@ -34,64 +36,29 @@
       <section class="resumo" aria-label="Resumo das conquistas">
         <div class="resumo-icone" aria-hidden="true">★</div>
         <div>
-          <strong>Seu caminho de bem-estar</strong>
-          <p>As conquistas serão desbloqueadas conforme você fizer suas pausas e alongamentos.</p>
+          <strong id="resumoTitulo">Seu caminho de bem-estar</strong>
+          <p id="resumoTexto">As conquistas são desbloqueadas automaticamente conforme você conclui suas pausas e alongamentos.</p>
         </div>
-        <span class="contador">0 de 5</span>
+        <span class="contador" id="contadorConquistas">0 de 5</span>
       </section>
 
-      <section class="grade-conquistas" aria-label="Lista de conquistas">
-        <article class="conquista">
-          <div class="icone-conquista">🌱</div>
-          <div class="detalhes">
-            <div class="titulo-conquista"><h2>Primeiro passo</h2><span class="status">Bloqueada</span></div>
-            <p>Faça sua primeira pausa e comece a cuidar de você.</p>
-            <div class="progresso"><span style="width: 0%"></span></div>
-            <small>Realize 1 pausa</small>
-          </div>
-        </article>
-
-        <article class="conquista">
-          <div class="icone-conquista">🌿</div>
-          <div class="detalhes">
-            <div class="titulo-conquista"><h2>Ritmo constante</h2><span class="status">Bloqueada</span></div>
-            <p>A constância transforma pequenos hábitos em grandes mudanças.</p>
-            <div class="progresso"><span style="width: 0%"></span></div>
-            <small>Realize 3 pausas</small>
-          </div>
-        </article>
-
-        <article class="conquista">
-          <div class="icone-conquista">🏅</div>
-          <div class="detalhes">
-            <div class="titulo-conquista"><h2>Dez pausas</h2><span class="status">Bloqueada</span></div>
-            <p>Você está fazendo do cuidado consigo uma prioridade.</p>
-            <div class="progresso"><span style="width: 0%"></span></div>
-            <small>Realize 10 pausas</small>
-          </div>
-        </article>
-
-        <article class="conquista">
-          <div class="icone-conquista">🗓️</div>
-          <div class="detalhes">
-            <div class="titulo-conquista"><h2>Uma semana de cuidado</h2><span class="status">Bloqueada</span></div>
-            <p>Reserve um momento para você em sete dias diferentes.</p>
-            <div class="progresso"><span style="width: 0%"></span></div>
-            <small>Faça pausas em 7 dias diferentes</small>
-          </div>
-        </article>
-
-        <article class="conquista">
-          <div class="icone-conquista">🤸</div>
-          <div class="detalhes">
-            <div class="titulo-conquista"><h2>Corpo em movimento</h2><span class="status">Bloqueada</span></div>
-            <p>Experimente novas formas de alongar e movimentar o corpo.</p>
-            <div class="progresso"><span style="width: 0%"></span></div>
-            <small>Experimente 5 alongamentos diferentes</small>
-          </div>
-        </article>
+      <section class="stats-bar" id="statsBar" aria-label="Estatísticas de uso" hidden>
+        <div class="stat-pill"><strong id="statPausas">0</strong><span>pausas concluídas</span></div>
+        <div class="stat-pill"><strong id="statDias">0</strong><span>dias ativos</span></div>
+        <div class="stat-pill"><strong id="statExercicios">0</strong><span>práticas diferentes</span></div>
       </section>
-      <p class="observacao">Acompanhar e desbloquear conquistas automaticamente estará disponível quando o registro de atividades for implementado.</p>
+
+      <section class="grade-conquistas" id="gradeConquistas" aria-label="Lista de conquistas"></section>
+
+      <section class="historico-box" id="historicoSection" hidden>
+        <h2>Últimas pausas registradas</h2>
+        <ul id="historicoLista" class="historico-lista"></ul>
+      </section>
+
+      <p class="observacao" id="conquistasObservacao"></p>
     </main>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/conquistas.js"></script>
   </body>
 </html>

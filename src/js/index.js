@@ -1,6 +1,5 @@
 // ============================================================================
-// Contador de intervalo
-// O contador começa apenas por ação explícita e é reiniciado ao sair da página.
+// Página Sortear: contador de intervalo, preferências e sorteio de atividades
 // ============================================================================
 const intervaloModal = document.getElementById("intervaloModal");
 const openBtnInt = document.getElementById("openIntervaloModal");
@@ -9,18 +8,30 @@ const saveBtnInt = document.getElementById("salvarIntervalo");
 const duracaoInput = document.getElementById("duracaoPausa");
 const contador = document.getElementById("contador");
 const timerStatus = document.getElementById("timerStatus");
+const sortearAgoraBtn = document.getElementById("sortearAgoraBtn");
 const notificationsButton = document.getElementById("ativarNotificacoesSortear");
 const notificationStatus = document.getElementById("notificationStatus");
-let sortearNotificationPermission = ("Notification" in window) ? Notification.permission : "unsupported";
+
+const preferenciasModal = document.getElementById("preferenciasModal");
+const openBtnPref = document.getElementById("openPreferenciasModal");
+const closeBtnPref = document.getElementById("closePref");
+const cancelarPrefBtn = document.getElementById("cancelarPrefBtn");
+const salvarPrefBtn = document.getElementById("salvarPrefBtn");
+const prefSomCheckbox = document.getElementById("prefSomAtivo");
+const prefResumoAtividades = document.getElementById("prefResumoAtividades");
+
 const SORTEAR_NOTIFICATIONS_KEY = "resetbody_sortear_notifications_enabled_v2";
-// Descarta a flag antiga, que podia marcar a função como ativa indevidamente.
 localStorage.removeItem("resetbody_sortear_notifications_enabled_v1");
 
-const DEFAULT_MINUTES = 15;
+let usuarioAtual = null;
+let catalogoAtividades = [];
+let ultimaAtividadeSorteadaId = null;
+
+const prefsIniciais = window.ResetBody.obterPreferenciasLocais();
 let timerInterval = null;
 let timerState = {
-  durationMinutes: DEFAULT_MINUTES,
-  remainingMs: DEFAULT_MINUTES * 60 * 1000,
+  durationMinutes: prefsIniciais.intervaloMinutos || 15,
+  remainingMs: (prefsIniciais.intervaloMinutos || 15) * 60 * 1000,
   endAt: null,
   status: "idle" // idle, running, paused ou finished
 };
@@ -36,19 +47,19 @@ function atualizarInterfaceTimer() {
   contador.textContent = formatarTempo(timerState.remainingMs);
 
   if (timerState.status === "running") {
-    timerStatus.textContent = "Pausa em andamento · clique no contador para pausar.";
+    timerStatus.textContent = "Contagem em andamento · clique no círculo para pausar.";
     contador.setAttribute("aria-label", "Pausar contador");
     contador.title = "Clique para pausar";
   } else if (timerState.status === "paused") {
-    timerStatus.textContent = "Contagem pausada · clique no contador para continuar.";
+    timerStatus.textContent = "Contagem pausada · clique no círculo para continuar.";
     contador.setAttribute("aria-label", "Retomar contador");
     contador.title = "Clique para continuar";
   } else if (timerState.status === "finished") {
-    timerStatus.textContent = "Intervalo concluído! Clique no contador para iniciar novamente.";
-    contador.setAttribute("aria-label", "Iniciar intervalo novamente");
+    timerStatus.textContent = "Hora da pausa! Veja a atividade sorteada ou clique para reiniciar.";
+    contador.setAttribute("aria-label", "Iniciar novo intervalo");
     contador.title = "Clique para reiniciar";
   } else {
-    timerStatus.textContent = "Contagem pronta · clique no contador para começar.";
+    timerStatus.textContent = "Contagem pronta · clique no círculo para começar o lembrete.";
     contador.setAttribute("aria-label", "Iniciar contador");
     contador.title = "Clique para iniciar";
   }
@@ -61,48 +72,86 @@ function pararAtualizacao() {
   }
 }
 
-async function notificarFimDoIntervalo() {
+async function notificarFimDoIntervalo(atividade) {
   const ativadoNoResetBody = localStorage.getItem(SORTEAR_NOTIFICATIONS_KEY) === "true";
   if (!ativadoNoResetBody || !("Notification" in window) || Notification.permission !== "granted") return;
+
+  const titulo = atividade ? `Hora da pausa: ${atividade.nome}` : "Intervalo concluído!";
+  const corpo = atividade
+    ? atividade.descricao
+    : "Sua pausa começou! Faça um alongamento rápido.";
 
   try {
     if ("serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.ready;
-      await registration.showNotification("Intervalo concluído!", {
-        body: "Sua pausa terminou. Você já pode iniciar um novo intervalo.",
-        icon: "/assets/foto_perfil.png", badge: "/assets/estrela.svg",
-        tag: "resetbody-sortear-intervalo", renotify: true,
+      await registration.showNotification(titulo, {
+        body: corpo,
+        icon: "/assets/foto_perfil.png",
+        badge: "/assets/estrela.svg",
+        tag: "resetbody-sortear-intervalo",
+        renotify: true,
         data: { url: "/pages/index.html" }
       });
     } else {
-      new Notification("Intervalo concluído!", {
-        body: "Sua pausa terminou. Você já pode iniciar um novo intervalo."
-      });
+      new Notification(titulo, { body: corpo });
     }
   } catch (error) {
     console.warn("Não foi possível exibir a notificação do intervalo.", error);
-    notificationStatus.textContent = "A permissão está concedida, mas o navegador não conseguiu exibir a notificação.";
   }
 }
 
-function finalizarTimer() {
+async function buscarAtividadeSorteada(excluirId = ultimaAtividadeSorteadaId) {
+  const prefs = window.ResetBody.obterPreferenciasLocais();
+  const params = new URLSearchParams();
+  if (prefs.tipos?.length) {
+    params.set("tipos", prefs.tipos.join(","));
+  }
+  if (excluirId) {
+    params.set("excluirId", String(excluirId));
+  }
+  const data = await window.ResetBody.apiFetch(`/api/atividades/sortear?${params.toString()}`);
+  if (data.atividade) {
+    ultimaAtividadeSorteadaId = data.atividade.id;
+  }
+  return data.atividade;
+}
+
+async function realizarSorteioEAbrirModal(origem = "sortear", dispararNotificacao = false) {
+  try {
+    const atividade = await buscarAtividadeSorteada();
+    if (!atividade) {
+      window.ResetBody.mostrarToast("Nenhuma atividade encontrada para o sorteio.", "erro");
+      return;
+    }
+    if (dispararNotificacao) {
+      notificarFimDoIntervalo(atividade);
+    }
+    window.ResetBody.abrirModalExecucaoAtividade(atividade, {
+      origem,
+      aoSortearOutra: (idAtual) => buscarAtividadeSorteada(idAtual)
+    });
+  } catch (error) {
+    window.ResetBody.mostrarToast(error.message || "Erro ao sortear atividade.", "erro");
+  }
+}
+
+async function finalizarTimer() {
   pararAtualizacao();
   timerState.remainingMs = 0;
   timerState.endAt = null;
   timerState.status = "finished";
   atualizarInterfaceTimer();
-  notificarFimDoIntervalo();
+  window.ResetBody.tocarSinalSonoro();
+  await realizarSorteioEAbrirModal("sortear", true);
 }
 
 function atualizarContagem() {
   if (timerState.status !== "running" || !timerState.endAt) return;
-
   timerState.remainingMs = Math.max(0, timerState.endAt - Date.now());
   if (timerState.remainingMs <= 0) {
     finalizarTimer();
     return;
   }
-
   atualizarInterfaceTimer();
 }
 
@@ -126,29 +175,27 @@ function pausarTimer() {
   atualizarInterfaceTimer();
 }
 
-function carregarEstadoTimer() {
-  // Sempre começa com a configuração padrão ao abrir a página.
-  // Nenhum contador em execução é restaurado automaticamente.
+function aplicarIntervaloPreferido(minutos) {
   timerState = {
-    durationMinutes: DEFAULT_MINUTES,
-    remainingMs: DEFAULT_MINUTES * 60 * 1000,
+    durationMinutes: minutos,
+    remainingMs: minutos * 60 * 1000,
     endAt: null,
     status: "idle"
   };
-  duracaoInput.value = String(DEFAULT_MINUTES);
+  duracaoInput.value = String(minutos);
   atualizarInterfaceTimer();
 }
 
-openBtnInt.addEventListener("click", function () {
+openBtnInt.addEventListener("click", () => {
   duracaoInput.value = String(timerState.durationMinutes);
   intervaloModal.showModal();
 });
 
-cancelBtnInt.addEventListener("click", function () {
+cancelBtnInt.addEventListener("click", () => {
   intervaloModal.close();
 });
 
-saveBtnInt.addEventListener("click", function (event) {
+saveBtnInt.addEventListener("click", async (event) => {
   event.preventDefault();
   const minutos = Number(duracaoInput.value);
 
@@ -159,17 +206,22 @@ saveBtnInt.addEventListener("click", function (event) {
     return;
   }
 
-  timerState = {
-    durationMinutes: minutos,
-    remainingMs: minutos * 60 * 1000,
-    endAt: null,
-    status: "idle"
-  };
+  const novasPrefs = window.ResetBody.salvarPreferenciasLocais({ intervaloMinutos: minutos });
+  aplicarIntervaloPreferido(minutos);
   intervaloModal.close();
-  atualizarInterfaceTimer();
+
+  if (usuarioAtual) {
+    try {
+      await window.ResetBody.apiFetch("/api/conta/preferencias", {
+        method: "PUT",
+        body: novasPrefs
+      });
+    } catch (_) {}
+  }
+  window.ResetBody.mostrarToast(`Intervalo ajustado para ${minutos} min.`);
 });
 
-contador.addEventListener("click", function () {
+contador.addEventListener("click", () => {
   if (timerState.status === "running") {
     pausarTimer();
   } else {
@@ -177,6 +229,13 @@ contador.addEventListener("click", function () {
   }
 });
 
+sortearAgoraBtn.addEventListener("click", () => {
+  realizarSorteioEAbrirModal("sortear", false);
+});
+
+// ============================================================================
+// Notificações na página Sortear
+// ============================================================================
 function atualizarEstadoBotaoNotificacoes() {
   if (!notificationsButton || !notificationStatus) return;
 
@@ -188,16 +247,16 @@ function atualizarEstadoBotaoNotificacoes() {
   notificationsButton.disabled = ativado;
 
   if (ativado) {
-    notificationStatus.textContent = "Você receberá um aviso quando o intervalo terminar.";
+    notificationStatus.textContent = "Você receberá um aviso com a atividade sorteada quando o intervalo terminar.";
   } else if (!("Notification" in window)) {
     notificationStatus.textContent = "Este navegador não oferece suporte a notificações.";
     notificationsButton.disabled = true;
   } else if (Notification.permission === "denied") {
-    notificationStatus.textContent = "As notificações estão bloqueadas nas permissões do navegador. Libere-as nas configurações do site para ativar.";
+    notificationStatus.textContent = "As notificações estão bloqueadas no navegador. Libere-as nas configurações do site.";
   } else if (Notification.permission === "granted") {
-    notificationStatus.textContent = "O navegador permite notificações, mas você ainda precisa ativá-las neste projeto.";
+    notificationStatus.textContent = "Clique em Ativar notificações para habilitar os alertas neste projeto.";
   } else {
-    notificationStatus.textContent = "As notificações ainda não foram ativadas neste projeto.";
+    notificationStatus.textContent = "Ative as notificações para receber o sorteio ao fim do intervalo.";
   }
 }
 
@@ -209,30 +268,19 @@ if (notificationsButton) {
     }
 
     try {
-      if (!("serviceWorker" in navigator) && !("Notification" in window)) {
-        atualizarEstadoBotaoNotificacoes();
-        return;
-      }
-
-      // O registro e a permissão são solicitados somente após o clique explícito.
       if ("serviceWorker" in navigator) {
         await navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
       }
-      sortearNotificationPermission = Notification.permission === "default"
+      const perm = Notification.permission === "default"
         ? await Notification.requestPermission()
         : Notification.permission;
 
-      if (sortearNotificationPermission !== "granted") {
+      if (perm !== "granted") {
         localStorage.removeItem(SORTEAR_NOTIFICATIONS_KEY);
-        notificationStatus.textContent = sortearNotificationPermission === "denied"
-          ? "Permissão negada. Libere as notificações nas configurações do navegador e tente novamente."
-          : "A permissão para notificações não foi concedida.";
         atualizarEstadoBotaoNotificacoes();
         return;
       }
 
-      // Confirma que o navegador consegue exibir uma notificação antes de salvar
-      // a ativação do ResetBody.
       let exibiuConfirmacao = false;
       if ("serviceWorker" in navigator) {
         const registration = await navigator.serviceWorker.ready;
@@ -251,14 +299,13 @@ if (notificationsButton) {
           body: "O ResetBody avisará quando seu intervalo terminar."
         });
       }
-      // A permissão global não ativa o recurso sozinha: só este clique grava a flag.
+
       localStorage.setItem(SORTEAR_NOTIFICATIONS_KEY, "true");
-      notificationStatus.textContent = "Notificações ativadas. Você receberá um aviso quando o intervalo terminar.";
       atualizarEstadoBotaoNotificacoes();
     } catch (error) {
       localStorage.removeItem(SORTEAR_NOTIFICATIONS_KEY);
       atualizarEstadoBotaoNotificacoes();
-      notificationStatus.textContent = "Não foi possível ativar. Acesse o ResetBody pelo servidor Node.js em localhost.";
+      notificationStatus.textContent = "Não foi possível ativar. Acesse pelo servidor Node.js em localhost.";
       console.warn("Falha ao ativar notificações na página Sortear.", error);
     }
   });
@@ -266,44 +313,89 @@ if (notificationsButton) {
   atualizarEstadoBotaoNotificacoes();
 }
 
-carregarEstadoTimer();
-
-function restaurarContadorPadraoAoSair() {
-  pararAtualizacao();
-  timerState = {
-    durationMinutes: DEFAULT_MINUTES,
-    remainingMs: DEFAULT_MINUTES * 60 * 1000,
-    endAt: null,
-    status: "idle"
-  };
-  atualizarInterfaceTimer();
+// ============================================================================
+// Modal Preferências (categorias do banco + alerta sonoro)
+// ============================================================================
+function obterCheckboxesPreferencia() {
+  return [...document.querySelectorAll('input[name="tipoPreferencia"]')];
 }
 
-// Ao navegar para outra página, fechar ou recarregar, o contador é interrompido
-// e a próxima visita começa novamente com 15 minutos, aguardando clique.
-window.addEventListener("pagehide", restaurarContadorPadraoAoSair);
+function atualizarDestaquePreferencias() {
+  const selecionados = [];
+  obterCheckboxesPreferencia().forEach((cb) => {
+    const label = cb.closest(".pref-radio");
+    if (label) label.classList.toggle("selecionado", cb.checked);
+    if (cb.checked) selecionados.push(cb.value);
+  });
 
-// ============================================================================
-// Modal Preferências
-// ============================================================================
-const preferenciasModal = document.getElementById("preferenciasModal");
-const openBtnPref = document.getElementById("openPreferenciasModal");
-const closeBtnPref = document.getElementById("closePref");
+  if (catalogoAtividades.length > 0 && prefResumoAtividades) {
+    const compativeis = catalogoAtividades.filter((a) => selecionados.includes(a.tipo)).length;
+    prefResumoAtividades.textContent = selecionados.length === 0
+      ? "Selecione pelo menos uma categoria de atividade."
+      : `${compativeis} atividades disponíveis com os filtros escolhidos.`;
+  }
+}
 
-openBtnPref.addEventListener("click", function () {
+function sincronizarFormularioPreferencias() {
+  const prefs = window.ResetBody.obterPreferenciasLocais();
+  obterCheckboxesPreferencia().forEach((cb) => {
+    cb.checked = prefs.tipos.includes(cb.value);
+  });
+  if (prefSomCheckbox) {
+    prefSomCheckbox.checked = Boolean(prefs.somAtivo);
+  }
+  atualizarDestaquePreferencias();
+}
+
+obterCheckboxesPreferencia().forEach((cb) => {
+  cb.addEventListener("change", atualizarDestaquePreferencias);
+});
+
+openBtnPref.addEventListener("click", () => {
+  sincronizarFormularioPreferencias();
   preferenciasModal.showModal();
 });
 
-closeBtnPref.addEventListener("click", function () {
+closeBtnPref.addEventListener("click", () => preferenciasModal.close());
+cancelarPrefBtn.addEventListener("click", () => preferenciasModal.close());
+
+salvarPrefBtn.addEventListener("click", async () => {
+  const tiposSelecionados = obterCheckboxesPreferencia()
+    .filter((cb) => cb.checked)
+    .map((cb) => cb.value);
+
+  if (tiposSelecionados.length === 0) {
+    window.ResetBody.mostrarToast("Escolha ao menos um tipo de atividade.", "aviso");
+    return;
+  }
+
+  const novasPrefs = window.ResetBody.salvarPreferenciasLocais({
+    tipos: tiposSelecionados,
+    somAtivo: Boolean(prefSomCheckbox?.checked)
+  });
+
+  if (usuarioAtual) {
+    try {
+      await window.ResetBody.apiFetch("/api/conta/preferencias", {
+        method: "PUT",
+        body: novasPrefs
+      });
+    } catch (_) {}
+  }
+
   preferenciasModal.close();
+  window.ResetBody.mostrarToast("Preferências atualizadas!");
 });
 
-// Atualiza o destaque visual da preferência selecionada.
-document.querySelectorAll('.pref-radio input[type="radio"]').forEach(radio => {
-  radio.addEventListener("change", () => {
-    document.querySelectorAll(".pref-radio").forEach(card => {
-      card.classList.remove("selecionado");
-    });
-    radio.closest(".pref-radio").classList.add("selecionado");
-  });
-});
+// Inicialização da página
+(async function init() {
+  aplicarIntervaloPreferido(prefsIniciais.intervaloMinutos || 15);
+  usuarioAtual = await window.ResetBody.carregarSessao();
+  if (usuarioAtual?.preferencias?.intervaloMinutos && timerState.status === "idle") {
+    aplicarIntervaloPreferido(usuarioAtual.preferencias.intervaloMinutos);
+  }
+  try {
+    const res = await window.ResetBody.apiFetch("/api/atividades");
+    catalogoAtividades = res.atividades || [];
+  } catch (_) {}
+})();

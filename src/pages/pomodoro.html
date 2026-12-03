@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pomodoro | ResetBody</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+  <link rel="manifest" href="../manifest.json" />
   <link rel="stylesheet" href="../css/style_index.css" />
   <link rel="stylesheet" href="../css/style_pomodoro.css" />
   <link rel="stylesheet" href="../css/style_nav.css" />
@@ -35,10 +37,11 @@
       <div class="pomodoro-actions">
         <button type="button" class="pomodoro-primary" id="startPauseBtn">Iniciar</button>
         <button type="button" class="pomodoro-secondary" id="resetBtn">Reiniciar ciclo</button>
+        <button type="button" class="pomodoro-secondary" id="breakStretchBtn" hidden>🤸 Alongar no descanso</button>
       </div>
       <div class="push-settings">
         <button type="button" class="pomodoro-secondary" id="enableNotificationsBtn">Ativar notificações</button>
-        <span id="pushStatus" role="status" aria-live="polite">Ative as notificações para receber avisos mesmo com a página em segundo plano.</span>
+        <span id="pushStatus" role="status" aria-live="polite">Ative as notificações para receber avisos mesmo com a página em segundo plano ou fechada.</span>
       </div>
       <div class="pomodoro-settings">
         <label>Trabalho (minutos)
@@ -49,9 +52,10 @@
         </label>
         <button type="button" class="pomodoro-save" id="saveSettingsBtn">Salvar tempos</button>
       </div>
-      <p class="pomodoro-hint">Quando o trabalho terminar, o descanso começa automaticamente. Ao fim do descanso, um novo período de trabalho é iniciado.</p>
+      <p class="pomodoro-hint">Quando o trabalho terminar, o descanso começa automaticamente. O ciclo continua sincronizado enquanto você navega pelo site ou mantém a aba em segundo plano.</p>
     </section>
   </main>
+  <script src="../js/common.js"></script>
   <script src="../js/pomodoro.js"></script>
 </body>
 </html>

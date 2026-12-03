@@ -3,10 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Salvos</title>
+    <title>Salvos | ResetBody</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+    <link rel="manifest" href="../manifest.json" />
+    <link rel="stylesheet" href="../css/style_index.css" />
     <link rel="stylesheet" href="../css/style_salvos.css" />
     <link rel="stylesheet" href="../css/style_nav.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com">
   </head>
   <body>
     <div class="blob"></div>
@@ -25,16 +27,83 @@
       </div>
     </nav>
 
-    <div class="content">
-      
+    <main class="salvos-wrapper">
+      <header class="salvos-header">
         <div>
-            <h1>Seus alongamentos favoritos</h1>
-            <p class="subtitle">Tudo o que você guardou para repetir depois</p>
+          <h1>Seus alongamentos favoritos</h1>
+          <p class="subtitle">Tudo o que você guardou para repetir depois e organizar em rotinas</p>
         </div>
-        
-        <div><button>+ nova rotina</button></div>
-    </div>
 
-    <!-- ! criar abas de rotinas-->
+        <div class="salvos-top-actions" id="salvosTopActions" hidden>
+          <button type="button" class="btn-explorar" id="openCatalogoBtn">+ adicionar favorito</button>
+          <button type="button" class="btn-nova-rotina" id="openNovaRotinaBtn">+ nova rotina</button>
+        </div>
+      </header>
+
+      <section id="salvosGuestCard" class="salvos-empty-card" hidden>
+        <h2>Entre para guardar suas práticas favoritas</h2>
+        <p>Com uma conta no ResetBody, você pode favoritar exercícios sorteados e montar rotinas personalizadas para o seu dia.</p>
+        <div class="salvos-guest-btns">
+          <a href="login.html?redirect=salvos.html" class="rb-btn-primario">Entrar na conta</a>
+          <a href="createAcc.html?redirect=salvos.html" class="rb-btn-secundario">Criar conta grátis</a>
+        </div>
+      </section>
+
+      <div id="salvosAuthenticatedArea" hidden>
+        <div class="salvos-tabs" role="tablist" aria-label="Seções de salvos">
+          <button type="button" role="tab" aria-selected="true" class="salvos-tab ativa" data-tab="favoritos">
+            Favoritos (<span id="countFavoritos">0</span>)
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="salvos-tab" data-tab="rotinas">
+            Minhas rotinas (<span id="countRotinas">0</span>)
+          </button>
+        </div>
+
+        <section id="tabPanelFavoritos" class="salvos-panel" role="tabpanel">
+          <div id="listaFavoritos" class="salvos-grid"></div>
+        </section>
+
+        <section id="tabPanelRotinas" class="salvos-panel" role="tabpanel" hidden>
+          <div id="listaRotinas" class="rotinas-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="salvos-modal" id="novaRotinaModal">
+      <div class="modal-header">
+        <h3>Criar nova rotina</h3>
+        <button type="button" class="close" id="closeNovaRotinaBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="novaRotinaForm">
+        <label class="salvos-field">
+          <span>Nome da rotina</span>
+          <input type="text" id="rotinaNome" placeholder="Ex.: Pausa da manhã" minlength="2" required />
+        </label>
+        <label class="salvos-field">
+          <span>Descrição (opcional)</span>
+          <input type="text" id="rotinaDescricao" placeholder="Ex.: Alívio rápido para pescoço e hidratação" />
+        </label>
+        <div class="salvos-field">
+          <span>Escolha as atividades da rotina:</span>
+          <div id="rotinaAtividadesCheckboxes" class="rotina-check-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="cancel" id="cancelarRotinaBtn">Cancelar</button>
+          <button type="submit" class="save">Salvar rotina</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="salvos-modal" id="catalogoModal">
+      <div class="modal-header">
+        <h3>Catálogo de atividades</h3>
+        <button type="button" class="close" id="closeCatalogoBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <p class="catalogo-sub">Marque as atividades que deseja manter nos seus favoritos:</p>
+      <div id="catalogoLista" class="rotina-check-list"></div>
+    </dialog>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/salvos.js"></script>
   </body>
 </html>

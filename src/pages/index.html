@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ResetBody</title>
+    <title>Sortear | ResetBody</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+    <link rel="manifest" href="../manifest.json" />
     <link rel="stylesheet" href="../css/style_index.css" />
     <link rel="stylesheet" href="../css/style_nav.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com" />
   </head>
 
   <body>
@@ -26,89 +27,86 @@
       </div>
     </nav>
 
-    <div class="content">
+    <main class="content">
       <h1>Um momento para respirar e se alongar</h1>
       <p class="subtitle">Pequenas pausas fazem bem ao corpo e à mente.</p>
 
-      <!-- todo: Botão de sorteio: mudar conforme preferência do usuário -->
       <div class="botao-fundo">
-        <button class="sortear" id="contador" type="button" aria-label="Pausar ou retomar o contador">15:00</button>
-        <p class="timer-status" id="timerStatus" aria-live="polite">Contagem pronta · clique no contador para começar.</p>
+        <button class="sortear" id="contador" type="button" aria-label="Iniciar ou pausar o contador">15:00</button>
+        <p class="timer-status" id="timerStatus" aria-live="polite">Contagem pronta · clique no círculo para iniciar o lembrete.</p>
       </div>
-    </div>
+
+      <div class="acao-imediata">
+        <button type="button" class="btn-sortear-agora" id="sortearAgoraBtn">
+          🎲 Sortear atividade agora
+        </button>
+      </div>
+    </main>
 
     <footer>
-      <button class="pref" id="openPreferenciasModal">
-        <img src="../assets/estrela.svg" alt="Preferências" />Preferências
+      <button class="pref" id="openPreferenciasModal" type="button">
+        <img src="../assets/estrela.svg" alt="" />Preferências
       </button>
-      <button class="intervalo" id="openIntervaloModal">
+      <button class="intervalo" id="openIntervaloModal" type="button">
         <img src="../assets/relogio.svg" alt="" />Intervalo
       </button>
       <button class="notificacoes" id="ativarNotificacoesSortear" type="button">Ativar notificações</button>
     </footer>
     <p class="notification-status" id="notificationStatus" role="status" aria-live="polite"></p>
 
-    <!-- * Dialogos preferencia e intervalo -->
-
-    
-
     <dialog class="modalInt" id="intervaloModal">
       <h3>Configurar intervalo</h3>
-      <p>Escolha a duração da pausa (em minutos):</p>
+      <p>Escolha a duração até o próximo sorteio de pausa (em minutos):</p>
 
       <input type="number" id="duracaoPausa" min="1" max="60" value="15" required />
-      <sub>De 1 a 60</sub>
+      <sub>De 1 a 60 minutos</sub>
 
       <div class="modal-footer">
-        <button id="cancelarIntervalo" class="cancel" type="reset">
+        <button id="cancelarIntervalo" class="cancel" type="button">
           Cancelar
         </button>
-        <button id="salvarIntervalo" class="save" type="submit">Salvar</button>
+        <button id="salvarIntervalo" class="save" type="button">Salvar</button>
       </div>
     </dialog>
 
     <dialog class="modalPref" id="preferenciasModal">
       <div class="modal-header">
         <h3>Configurar preferências</h3>
-        <button class="close" id="closePref">&times;</button>
+        <button class="close" id="closePref" type="button" aria-label="Fechar">&times;</button>
       </div>
-      <p>Quais alongamentos vai fazer hoje?</p>
+      <p>Quais práticas você quer incluir nos seus sorteios de hoje?</p>
 
-      <div class="preferencias-lista">
-        <!-- * lista de preferências -->
-        <label class="pref-radio selecionado"
-          ><input
-            type="radio"
-            name="preferencia"
-            value="alongamento1"
-            checked
-          />
-          <strong>Alongamento 1 </strong> <br />
-          descrição</label
-        >
-        <label class="pref-radio"
-          ><input type="radio" name="preferencia" value="alongamento2" />
-          <strong>Alongamento 2 </strong> <br />
-          descrição</label
-        >
-        <label class="pref-radio"
-          ><input type="radio" name="preferencia" value="alongamento3" />
-          <strong>Alongamento 3 </strong> <br />
-          descrição</label
-        >
-        <label class="pref-radio"
-          ><input type="radio" name="preferencia" value="alongamento4" />
-          <strong>Alongamento 4 </strong> <br />
-          descrição</label
-        >
-        <label class="pref-radio"
-          ><input type="radio" name="preferencia" value="alongamento5" />
-          <strong>Alongamento 5 </strong> <br />
-          descrição</label
-        >
+      <div class="preferencias-lista" id="preferenciasLista">
+        <label class="pref-radio selecionado">
+          <input type="checkbox" name="tipoPreferencia" value="tempo" checked />
+          <strong>Alongamentos guiados (tempo)</strong><br />
+          Posturas leves cronometradas para pescoço, ombros e coluna.
+        </label>
+        <label class="pref-radio selecionado">
+          <input type="checkbox" name="tipoPreferencia" value="repeticao" checked />
+          <strong>Pausas ativas (repetições)</strong><br />
+          Movimentos articulares e exercícios rápidos em séries curtas.
+        </label>
+        <label class="pref-radio selecionado">
+          <input type="checkbox" name="tipoPreferencia" value="hidratacao" checked />
+          <strong>Hidratação</strong><br />
+          Lembretes para beber água e levantar por alguns instantes.
+        </label>
+      </div>
+
+      <label class="pref-som">
+        <input type="checkbox" id="prefSomAtivo" checked />
+        <span>Tocar sinal sonoro suave ao concluir o tempo</span>
+      </label>
+      <p class="pref-resumo" id="prefResumoAtividades"></p>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel" id="cancelarPrefBtn">Cancelar</button>
+        <button type="button" class="save" id="salvarPrefBtn">Salvar preferências</button>
       </div>
     </dialog>
 
+    <script src="../js/common.js"></script>
     <script src="../js/index.js"></script>
   </body>
 </html>

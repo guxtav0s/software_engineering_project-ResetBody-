@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Conta</title>
+    <title>Conta | ResetBody</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/estrela.svg" />
+    <link rel="manifest" href="../manifest.json" />
     <link rel="stylesheet" href="../css/style_conta.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com" />
-      <link rel="stylesheet" href="../css/style_nav.css" />
+    <link rel="stylesheet" href="../css/style_nav.css" />
   </head>
 
   <body class="account-page">
@@ -20,20 +21,31 @@
       </div>
       <div class="nav-direita">
         <a class="link-conquistas" href="conquistas.html">Conquistas</a>
+        <span class="pagina-atual" aria-current="page">Conta</span>
       </div>
     </nav>
-    
+
     <main class="account-layout" aria-labelledby="account-title">
       <section class="account-card" aria-label="Dados da conta">
-        <div class="account-profile">
+        <div class="account-profile" id="accountProfileSection">
           <div class="profile-photo-wrap">
-            <img src="../assets/foto_perfil.png" alt="Foto de perfil" />
+            <img id="accountAvatarImg" src="../assets/foto_perfil.png" alt="Foto de perfil" />
           </div>
           <p class="account-eyebrow">SEU ESPAÇO NO RESETBODY</p>
-          <h1 id="account-title">Nome</h1>
-          <p class="subtitle">seu@email.com</p>
-          <button class="alt" type="button">Alterar dados da conta</button>
-          <p class="account-note">Mantenha seus dados sempre atualizados.</p>
+          <h1 id="account-title">Carregando...</h1>
+          <p class="subtitle" id="accountEmail"></p>
+
+          <div class="account-buttons" id="loggedActions" hidden>
+            <button class="alt" id="openEditarContaBtn" type="button">Alterar dados da conta</button>
+            <button class="btn-logout" id="logoutBtn" type="button">Sair da conta</button>
+          </div>
+
+          <div class="account-buttons" id="guestActions" hidden>
+            <a class="alt" href="login.html?redirect=conta.html">Entrar na conta</a>
+            <a class="btn-logout" href="createAcc.html?redirect=conta.html">Criar nova conta</a>
+          </div>
+
+          <p class="account-note" id="accountNote">Mantenha seus dados sempre atualizados.</p>
         </div>
 
         <div class="account-divider" role="presentation"></div>
@@ -47,7 +59,7 @@
             <span class="info-icon" aria-hidden="true">01</span>
             <div>
               <h3>Mantenha seus dados atualizados</h3>
-              <p>Confira se o e-mail associado à sua conta está correto para facilitar a identificação do seu perfil.</p>
+              <p>Confira se o nome e o e-mail associados à sua conta estão corretos para personalizar sua experiência.</p>
             </div>
           </article>
 
@@ -55,7 +67,7 @@
             <span class="info-icon" aria-hidden="true">02</span>
             <div>
               <h3>Proteja suas informações</h3>
-              <p>Não compartilhe sua senha e prefira uma combinação forte e exclusiva para sua conta.</p>
+              <p>Suas senhas são armazenadas com criptografia segura (scrypt). Use uma combinação exclusiva.</p>
             </div>
           </article>
 
@@ -74,5 +86,65 @@
         </section>
       </section>
     </main>
+
+    <dialog class="conta-modal" id="editarContaModal">
+      <div class="conta-modal-header">
+        <h2>Alterar dados da conta</h2>
+        <button type="button" class="conta-modal-close" id="closeEditarContaBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="editarContaForm">
+        <p class="conta-feedback" id="contaFeedback" role="alert" hidden></p>
+
+        <label class="conta-field">
+          <span>Nome</span>
+          <input type="text" id="editNome" minlength="2" required />
+        </label>
+
+        <label class="conta-field">
+          <span>E-mail</span>
+          <input type="email" id="editEmail" required />
+        </label>
+
+        <div class="conta-field">
+          <span>Foto de perfil (escolha uma opção ou envie uma imagem)</span>
+          <div class="avatar-presets" id="avatarPresets">
+            <button type="button" class="avatar-option" data-avatar="/assets/foto_perfil.png">
+              <img src="../assets/foto_perfil.png" alt="Avatar padrão" />
+            </button>
+            <button type="button" class="avatar-option" data-avatar="/images/alongamento_pescoco.png">
+              <img src="../images/alongamento_pescoco.png" alt="Avatar alongamento" />
+            </button>
+            <button type="button" class="avatar-option" data-avatar="/images/hidratacao_copo.png">
+              <img src="../images/hidratacao_copo.png" alt="Avatar hidratação" />
+            </button>
+            <button type="button" class="avatar-option" data-avatar="/images/repeticao_bracos.png">
+              <img src="../images/repeticao_bracos.png" alt="Avatar movimento" />
+            </button>
+          </div>
+          <input type="file" id="uploadAvatarInput" accept="image/*" class="upload-avatar" />
+        </div>
+
+        <hr class="conta-sep" />
+        <p class="conta-subnote">Preencha abaixo apenas se desejar alterar sua senha:</p>
+
+        <label class="conta-field">
+          <span>Senha atual</span>
+          <input type="password" id="editSenhaAtual" autocomplete="current-password" placeholder="Senha atual" />
+        </label>
+
+        <label class="conta-field">
+          <span>Nova senha</span>
+          <input type="password" id="editNovaSenha" autocomplete="new-password" minlength="4" placeholder="Nova senha (mín. 4 caracteres)" />
+        </label>
+
+        <div class="conta-modal-actions">
+          <button type="button" class="btn-cancelar-conta" id="cancelarEditarContaBtn">Cancelar</button>
+          <button type="submit" class="alt modal-save-btn">Salvar alterações</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/conta.js"></script>
   </body>
 </html>

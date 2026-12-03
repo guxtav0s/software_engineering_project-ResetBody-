@@ -1,0 +1,23 @@
+{
+  "name": "ResetBody — Bem-estar e Pausas Ativas",
+  "short_name": "ResetBody",
+  "description": "Incentivo a pausas regulares, alongamentos, hidratação e ciclos Pomodoro.",
+  "start_url": "/pages/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffdf5",
+  "theme_color": "#2f6b58",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/foto_perfil.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/estrela.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
